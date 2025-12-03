@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cartas Interativas — Feliz Aniversário</title>
+
+  <style>
+    :root{
+      --bg:#FFF6F8;
+      --accent:#FF6B9A;
+      --card:#ffffff;
+      --muted:#6b6b6b;
+      --shadow:0 6px 18px rgba(0,0,0,.10);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      min-height:100vh;
+      background:linear-gradient(180deg,var(--bg),#fff);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px 14px;
+    }
+
+    .wrap{
+      max-width:880px;
+      width:100%;
+      text-align:center;
+    }
+
+    header{margin-bottom:16px}
+    h1{
+      font-size:26px;
+      font-weight:700;
+      color:var(--accent);
+      margin-bottom:6px;
+    }
+
+    p.lead{
+      font-size:15px;
+      color:var(--muted);
+      margin-bottom:20px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+      gap:16px;
+    }
+
+    .envelope{
+      position:relative;
+      perspective:900px;
+    }
+
+    .env-top{
+      position:absolute;
+      left:50%;
+      top:0;
+      transform:translateX(-50%) rotateX(0deg);
+      width:90%;
+      height:70px;
+      background:linear-gradient(180deg,#fff,#fbe4ee);
+      border-radius:10px 10px 60% 60%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      box-shadow:0 6px 18px rgba(0,0,0,.10);
+      transform-origin:top center;
+      transition:
+        transform .7s cubic-bezier(.22,.75,.25,1),
+        box-shadow .3s ease;
+    }
+
+    .env-top .fold{
+      width:0;
+      height:0;
+      border-left:28px solid transparent;
+      border-right:28px solid transparent;
+      border-bottom:28px solid var(--accent);
+      opacity:.95;
+      transition:transform .7s cubic-bezier(.22,.75,.25,1);
+    }
+
+    .env-top .name{
+      position:absolute;
+      bottom:8px;
+      left:14px;
+      font-weight:600;
+      color:#444;
+      font-size:13px;
+    }
+
+    .opened .env-top{
+      transform:translateX(-50%) rotateX(-160deg);
+      box-shadow:0 12px 24px rgba(0,0,0,.15);
+    }
+
+    .opened .env-top .fold{
+      transform:rotateX(160deg);
+    }
+
+    .env-card{
+      background:var(--card);
+      border-radius:14px;
+      padding:16px;
+      padding-top:68px;
+      min-height:200px;
+      box-shadow:var(--shadow);
+      transition:transform .6s cubic-bezier(.22,.75,.25,1);
+      overflow:hidden;
+    }
+
+    .opened .env-card{
+      transform:translateY(14px);
+    }
+
+    .card-content{
+      opacity:0;
+      transform:translateY(60px);
+      transition:all .55s cubic-bezier(.25,.9,.25,1);
+      pointer-events:none;
+    }
+
+    .opened .card-content{
+      opacity:1;
+      transform:translateY(0);
+      pointer-events:auto;
+    }
+
+    .card-title{
+      font-size:17px;
+      font-weight:700;
+      color:var(--accent);
+      margin-bottom:8px;
+    }
+
+    .card-text{
+      color:#333;
+      font-size:14.5px;
+      line-height:1.45;
+      text-align:left;
+    }
+
+    .close-btn{
+      margin-top:14px;
+      padding:7px 14px;
+      border-radius:999px;
+      border:1px solid var(--accent);
+      background:transparent;
+      color:var(--accent);
+      cursor:pointer;
+      font-size:13px;
+    }
+
+    footer{
+      margin-top:20px;
+      font-size:12.5px;
+      color:var(--muted);
+    }
+
+    @media(max-width:520px){
+      h1{font-size:22px}
+      .grid{gap:14px}
+      .env-card{min-height:180px;padding-top:62px}
+    }
+
+    .hearts{
+      position:fixed;
+      right:14px;
+      bottom:14px;
+      display:flex;
+      gap:6px;
+    }
+
+    .heart{
+      width:42px;height:42px;
+      background:linear-gradient(180deg,var(--accent),#ff4b84);
+      color:#fff;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+      box-shadow:0 4px 14px rgba(255,107,154,.25);
+    }
+
+    .music-btn{
+      position:fixed;
+      bottom:80px;
+      right:18px;
+      width:62px;
+      height:62px;
+      border-radius:50%;
+      background:linear-gradient(180deg,#ff84ab,var(--accent));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      font-size:30px;
+      box-shadow:0 8px 20px rgba(255,107,154,.35);
+      cursor:pointer;
+      transition:.25s ease;
+      z-index:999;
+    }
+
+    .music-btn:hover{
+      transform:scale(1.12);
+    }
+
+    .music-btn.playing{
+      animation:heartBeat 1.3s infinite;
+    }
+
+    @keyframes heartBeat{
+      0%{transform:scale(1);}
+      20%{transform:scale(1.18);}
+      40%{transform:scale(1);}
+      60%{transform:scale(1.18);}
+      100%{transform:scale(1);}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Feliz Aniversário, <span id="herNameDisplay"> Meu amor </span> 🎉</h1>
+      <p class="lead">Clique nos envelopes para abrir as cartas — cada uma tem uma surpresa sua.</p>
+    </header>
+
+    <main>
+      <div class="grid" id="envelopeGrid"></div>
+
+      <footer>
+        <small>Feito com muito carinho💖.</small>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Botão de música -->
+  <div class="music-btn" id="musicBtn">❤️</div>
+
+  <!-- corações decorativos -->
+  <div class="hearts">
+    <div class="heart">❤</div>
+    <div class="heart">❣</div>
+  </div>
+
+  <!-- Áudio local -->
+  <audio id="loveAudio" src="joaovictoreleone--joao-victor-leone-duas-metades.mp3" preload="auto"></audio>
+
+<script>
+  const girlfriendName = "meu amor";
+
+  const cards = [
+    {
+      title: "O que eu mais amo em você",
+      content: `o seu jeito simples de ser, seu olhar, seu sorrir, jeito carinhoso, amoroso, até de suas chatice. amo vc por inteiro          .                                          `
+    },
+    {
+      title: "Uma lembrança especial",
+      content: `Lembro do nosso primeiro passeio na ponte , quando ficamos pela primeira vez. Foi ali que percebi que queria estar com você   .                              `
+    },
+    {
+      title: "Uma promessa para o futuro",
+      content: `Prometo estar com você nos dias fáceis e nos difíceis, construir memórias, apoiar seus sonhos e construir um lar para nós   .                                `
+    },
+    {
+      title: "Dedicatória de Aniversário",
+      content: `Feliz aniversário, meu amor! Que este dia seja tão doce quanto o seu sorriso. Você merece todo o amor do mundo,e eu sou grato por ser parte da sua vida.`
+    }
+  ];
+
+  document.getElementById("herNameDisplay").textContent = girlfriendName;
+  const grid = document.getElementById("envelopeGrid");
+
+  cards.forEach((c, idx) => {
+    const item = document.createElement("div");
+    item.className = "envelope";
+    item.innerHTML = `
+      <div class="env-top" data-idx="${idx}">
+        <div class="fold"></div>
+        <div class="name">Carta ${idx+1}</div>
+      </div>
+
+      <div class="env-card">
+        <div class="card-content">
+          <h3 class="card-title">${c.title}</h3>
+          <div class="card-text">${c.content}</div>
+          <button class="close-btn" data-close="${idx}">Fechar</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(item);
+  });
+
+  grid.addEventListener("click", (e) => {
+    const top = e.target.closest(".env-top");
+    if (top){
+      const env = top.parentElement;
+      env.classList.add("opened");
+    }
+
+    const closeBtn = e.target.closest("[data-close]");
+    if(closeBtn){
+      const idx = closeBtn.getAttribute("data-close");
+      const env = grid.querySelectorAll(".envelope")[idx];
+      env.classList.remove("opened");
+    }
+  });
+
+  document.addEventListener("keydown", (e)=>{
+    if (e.key === "Escape"){
+      document.querySelectorAll(".opened").forEach(el=>el.classList.remove("opened"));
+    }
+  });
+
+  /* =======================
+     ÁUDIO LOCAL (MP3)
+  ========================= */
+
+  const audio = document.getElementById("loveAudio");
+  const musicBtn = document.getElementById("musicBtn");
+
+  musicBtn.addEventListener("click", () => {
+    if (audio.paused) {
+      audio.play();
+      musicBtn.classList.add("playing");
+      musicBtn.textContent = "💖";
+    } else {
+      audio.pause();
+      musicBtn.classList.remove("playing");
+      musicBtn.textContent = "❤️";
+    }
+  });
+
+</script>
+
+</body>
+</html>
